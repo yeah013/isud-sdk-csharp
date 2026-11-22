@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Isud.Tm</RootNamespace>
+    <AssemblyName>Isud.Tm</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- NuGet 包元数据（dotnet pack 使用） -->
+  <PropertyGroup>
+    <PackageId>Isud.Tm</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>优标宝开放平台</Authors>
+    <Company>优标宝开放平台</Company>
+    <Product>Isud.Tm</Product>
+    <Description>优标宝商标数据开放 API 的 .NET SDK（零第三方运行时依赖，契约驱动）。支持商标/外观检索、档案列表、报告、用量、请求日志与 MCP。</Description>
+    <PackageTags>trademark;知识产权;商标;sdk;ip;isud</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/isud-opensource/isud-sdk-csharp</RepositoryUrl>
+    <PackageProjectUrl>https://docs.isud.cn/</PackageProjectUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
