@@ -44,6 +44,18 @@ dotnet run
 | `QueryRequestLogAsync` | queryRequestLog | GET /ip/requests |
 | `GetMcpHealthAsync` | getMcpHealth | GET /mcp/health |
 | `CallMcpAsync` | callMcp | POST /mcp |
+| `QueryViennaAsync` | queryVienna | GET /ip/vienna/query（图形检索 VCL10 / 以图搜图） |
+| `QueryGazetteAsync` | queryGazette | GET /ip/gazette/query（CN 公告 / 全球事件） |
+| `QueryReviewAsync` | queryReview | GET /ip/review/query（CNIPA 评审文书 298 万） |
+| `QueryIprAsync` | queryIpr | GET /ip/ipr/query（海关备案 12 万，可选接入） |
+
+四个数据能力方法均为 GET、读类 1 点/次，接收 `IDictionary<string,string?>` 参数，返回原始 `data` JSON（结构随 `mode` 变化）：
+
+```csharp
+var codes = await client.QueryViennaAsync(new Dictionary<string, string?> { ["mode"] = "codes", ["q"] = "王冠" });
+var docs  = await client.QueryReviewAsync(new Dictionary<string, string?> { ["q"] = "华为", ["size"] = "10" });
+var filings = await client.QueryIprAsync(new Dictionary<string, string?> { ["q"] = "华为" });
+```
 
 > 注：`SearchTrademarksAsync` 除契约基础字段外，也暴露 `intentClasses`（意图分类号）；`ListTrademarksAsync` 暴露 `jurisdictionId`，与 `openapi.yaml` 完全一致。
 

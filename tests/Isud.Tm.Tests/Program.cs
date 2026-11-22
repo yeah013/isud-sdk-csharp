@@ -167,14 +167,15 @@ public static class Program
             Check.Equal(2, mock.Calls.Count, "翻页请求数");
         });
 
-        // ---------------- 9 端点覆盖 ----------------
-        t.Add("9 个端点方法全部存在", () =>
+        // ---------------- 13 端点覆盖 ----------------
+        t.Add("13 个端点方法全部存在", () =>
         {
             var methods = new[]
             {
                 "SearchTrademarksAsync", "ListTrademarksAsync", "SearchDesignsAsync", "ListReportsAsync",
                 "GetWorkbenchStatsAsync", "GetUsageAsync", "QueryRequestLogAsync",
                 "GetMcpHealthAsync", "CallMcpAsync",
+                "QueryViennaAsync", "QueryGazetteAsync", "QueryReviewAsync", "QueryIprAsync",
             };
             foreach (var m in methods)
                 Check.True(typeof(Client).GetMethod(m) != null, $"缺少方法 {m}");
@@ -211,6 +212,26 @@ public static class Program
             Check.Contains("/api/v1/open/mcp/health", mock.Calls[0].Url, "health 路径");
         });
 
+        t.Add("四个数据能力端点走 GET 且参数透传", async () =>
+        {
+            var cases = new (string Name, string Path, Func<Client, Task<System.Text.Json.JsonElement>> Call)[]
+            {
+                ("QueryViennaAsync", "/ip/vienna/query", c => c.QueryViennaAsync(new Dictionary<string, string?> { ["mode"] = "codes", ["q"] = "王冠" })),
+                ("QueryGazetteAsync", "/ip/gazette/query", c => c.QueryGazetteAsync(new Dictionary<string, string?> { ["mode"] = "issues" })),
+                ("QueryReviewAsync", "/ip/review/query", c => c.QueryReviewAsync(new Dictionary<string, string?> { ["q"] = "华为", ["size"] = "1" })),
+                ("QueryIprAsync", "/ip/ipr/query", c => c.QueryIprAsync(new Dictionary<string, string?> { ["mode"] = "stats" })),
+            };
+            foreach (var (name, path, call) in cases)
+            {
+                var mock = new MockHandler((_, _) => Resp.Json(Resp.Envelope("{\"ok\":true}")));
+                using var c = Make(mock);
+                var data = await call(c);
+                Check.Equal(true, data.GetProperty("ok").GetBoolean(), name + " data.ok");
+                Check.Equal("GET", mock.Calls[0].Method, name + " method");
+                Check.Contains(path, mock.Calls[0].Url, name + " path");
+            }
+        });
+
         t.Add("MCP call 走 /api/v1（独立 server），JSON-RPC 体正确", async () =>
         {
             var mock = new MockHandler((_, _) => Resp.Json("{\"jsonrpc\":\"2.0\",\"result\":{}}"));
@@ -232,9 +253,9 @@ public static class Program
         // ---------------- 版本与退避工具 ----------------
         t.Add("SDK 版本标识自洽（常量/UA/程序集）", () =>
         {
-            Check.Equal("1.0.0", Client.Version, "版本常量");
+            Check.Equal("1.0.1", Client.Version, "版本常量");
             var asmVer = typeof(Client).Assembly.GetName().Version;
-            Check.True(asmVer != null && asmVer.Major == 1 && asmVer.Minor == 0 && asmVer.Build == 0,
+            Check.True(asmVer != null && asmVer.Major == 1 && asmVer.Minor == 0 && asmVer.Build == 1,
                 "程序集版本与常量一致");
         });
 

@@ -21,7 +21,7 @@ public sealed class Client : IDisposable
     /// <summary>MCP JSON-RPC 主端点挂在 /api/v1，不在 /open 下；但 /mcp/health 继承全局 /open。</summary>
     public const string McpBaseUrl = "https://app.isud.cn/api/v1";
     /// <summary>SDK 版本标识，随包版本同步。</summary>
-    public const string Version = "1.0.0";
+    public const string Version = "1.0.1";
 
     private readonly HttpClient _http;
     private readonly bool _ownsHttp;
@@ -462,6 +462,37 @@ public sealed class Client : IDisposable
             Query = Q(("requestId", requestId)),
         });
     }
+
+    // ---- 数据能力：图形检索 / 商标公告 / 评审文书 / 海关备案（GET，读类 1 点）----
+    // 返回 data 原始 JSON（结构随 mode 变化），由调用方按传入 mode 解析。
+
+    /// <summary>图形检索：维也纳 VCL10 / 关键词换码 / 分类树 / 以图搜图。</summary>
+    public Task<JsonElement> QueryViennaAsync(IDictionary<string, string?>? parameters = null) =>
+        RequestAsync(HttpMethod.Get, "/ip/vienna/query", new RequestOptions
+        {
+            Query = parameters is null ? null : new Dictionary<string, string?>(parameters),
+        });
+
+    /// <summary>商标公告：CN 公告明细与期号 / 全球 7 局事件。</summary>
+    public Task<JsonElement> QueryGazetteAsync(IDictionary<string, string?>? parameters = null) =>
+        RequestAsync(HttpMethod.Get, "/ip/gazette/query", new RequestOptions
+        {
+            Query = parameters is null ? null : new Dictionary<string, string?>(parameters),
+        });
+
+    /// <summary>评审文书：CNIPA 298 万裁定书。</summary>
+    public Task<JsonElement> QueryReviewAsync(IDictionary<string, string?>? parameters = null) =>
+        RequestAsync(HttpMethod.Get, "/ip/review/query", new RequestOptions
+        {
+            Query = parameters is null ? null : new Dictionary<string, string?>(parameters),
+        });
+
+    /// <summary>海关备案：12 万条备案记录（可选接入）。</summary>
+    public Task<JsonElement> QueryIprAsync(IDictionary<string, string?>? parameters = null) =>
+        RequestAsync(HttpMethod.Get, "/ip/ipr/query", new RequestOptions
+        {
+            Query = parameters is null ? null : new Dictionary<string, string?>(parameters),
+        });
 
     /// <summary>
     /// MCP 服务健康检查（无需鉴权，返回裸对象）。
